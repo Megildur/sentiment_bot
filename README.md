@@ -163,7 +163,7 @@ Server role order
    ALLOWED_GUILDS=123456789012345678,987654321098765432
    ```
 4. Start it: `.\start.ps1` on Windows (it pulls the latest version, updates dependencies and starts the bot), or
-   `python Main.py`.
+   `python Main.py`. If the internet is down when it starts, or drops later, Sentiment waits and tries again by itself (after 2 seconds, doubling up to a minute), and the log gets one warning, a summary every 5 minutes and one line when it's back instead of a traceback for every try. A wrong token or a missing privileged intent stops it at once, and stopping it (Ctrl+C, or the host's stop) works even in the middle of a wait.
 5. Invite it with the scopes `bot` and `applications.commands` and these permissions (integer `268815424`):
    Manage Roles, View Channels, Send Messages, Embed Links, Attach Files, Read Message History, Use External Emojis
    and Add Reactions:
@@ -203,7 +203,7 @@ sentiment/
     ├── OwnerCommands.py        # /owner sync, ext and cogs
     ├── Quicksync.py            # !b quicksync
     ├── Status.py               # Rotating status
-    ├── Utils/                  # Shared helpers: notices, permissions, pings, colors, lasting buttons
+    ├── Utils/                  # Shared helpers: notices, permissions, pings, colors, lasting buttons, internet outages
     └── Cogs/Dice/
         ├── Dice.py             # The slash commands
         ├── Database.py         # Every read and write of the database

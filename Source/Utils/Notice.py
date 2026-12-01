@@ -6,6 +6,7 @@ from typing import Optional
 import discord
 
 from Source.Utils import Theme
+from Source.Utils.Resilience import DISCORD_REST_ERRORS, NETWORK_ERRORS
 
 log = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ def notice_view(
 async def send_ephemeral(interaction: discord.Interaction, view: discord.ui.LayoutView) -> bool:
     """Reply privately whether or not the interaction was already answered.
 
-    Returns False when Discord refused, after logging it.
+    Returns False when Discord refused or couldn't be reached, after logging it.
     """
     try:
         if interaction.response.is_done():
@@ -41,6 +42,10 @@ async def send_ephemeral(interaction: discord.Interaction, view: discord.ui.Layo
         return True
     except discord.HTTPException:
         log.warning("Could not send a private notice", exc_info=True)
+        return False
+    except NETWORK_ERRORS as error:
+        # discord.py raises a dropped connection or a timeout as it is, not as HTTPException; it says nothing about the notice, so no traceback.
+        log.warning("Could not send a private notice (%s)", type(error).__name__)
         return False
 
 
@@ -58,6 +63,6 @@ async def send_deferred_error(interaction: discord.Interaction, view: discord.ui
     """
     try:
         await interaction.delete_original_response()
-    except discord.HTTPException:
+    except DISCORD_REST_ERRORS:
         log.debug("Could not delete the deferred response", exc_info=True)
     return await send_ephemeral(interaction, view)
